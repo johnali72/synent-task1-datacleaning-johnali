@@ -1,0 +1,25 @@
+import pandas as pd
+import seaborn as sns
+
+df = sns.load_dataset('titanic')
+
+df['age'] = df['age'].fillna(df['age'].median())
+df['embarked'] = df['embarked'].fillna(df['embarked'].mode()[0])
+if 'deck' in df.columns:
+    df = df.drop(columns=['deck'])
+
+df = df.drop_duplicates()
+
+df['pclass'] = df['pclass'].astype('category')
+df['survived'] = df['survived'].astype('int')
+
+df = df.rename(columns={
+    'pclass': 'passenger_class',
+    'sex': 'gender',
+    'sibsp': 'siblings_spouses',
+    'parch': 'parents_children'
+})
+
+print(df.isnull().sum())
+print(df.head())
+df.to_csv('titanic_cleaned.csv', index=False)
